@@ -1,0 +1,51 @@
+## -------------------------------------------------------------
+## Arquivos Auxiliares e Temporários do TeX / LaTeX (MiKTeX/TeX Live)
+## -------------------------------------------------------------
+*.aux
+*.log
+*.toc
+*.fls
+*.fdb_latexmk
+*.synctex
+*.synctex.gz
+*.synctex(busy)
+*.pdfsync
+*.bbl
+*.blg
+*.brf
+*.out
+*.lof
+*.lot
+*.idx
+*.ind
+*.ilg
+*.glo
+*.gls
+*.out.ps
+
+## -------------------------------------------------------------
+## Arquivos Auxiliares Específicos do pacote abnTeX2 / Memoir
+## -------------------------------------------------------------
+*.bcf
+*.run.xml
+*.sigla
+*.simbolo
+
+## -------------------------------------------------------------
+## Temporários de Compilação do Utilitário Latexmk
+## -------------------------------------------------------------
+*.xdv
+
+## -------------------------------------------------------------
+## Arquivos Temporários de Editores (VS Code, TeXstudio, Texmaker)
+## -------------------------------------------------------------
+.vscode/
+*.bak
+*.sav
+*.tex.bak
+*.pdf.bak
+
+## -------------------------------------------------------------
+## Regra de Exceção: Garantir que o PDF Final NÃO seja ignorado
+## -------------------------------------------------------------
+!*.pdf

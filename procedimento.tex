@@ -1,0 +1,55 @@
+\chapter{Procedimento Experimental}
+
+\section{Estruturação do Ambiente e Configuração do Projeto}
+O desenvolvimento iniciou-se com a criação de um novo projeto do tipo Standalone no ambiente MPLAB X, selecionando o dispositivo PIC18F4520 e a toolchain do compilador XC8. Os arquivos base disponibilizados foram importados para o diretório de trabalho do projeto. O código-fonte foi estruturado utilizando os bits de configuração necessários para regular o oscilador externo em modo HS (High-Speed) condizente com o cristal de 20 MHz.
+
+\section{Modelagem do Circuito no Proteus}
+A montagem do circuito elétrico seguiu o diagrama esquemático normativo da prática. O display LCD foi interconectado em modo de 4 bits, com os pinos de dados D4 a D7 ligados ao PORTD do microcontrolador (RD4 a RD7). Os LEDs foram distribuídos nas saídas do PORTC: RC0 para o LED verde, RC1 para o LED amarelo e RC2 para o LED vermelho, todos acoplados a resistores limitadores de $330\ \Omega$. 
+
+Para a integração do desafio, incluiu-se um interruptor do tipo Switch conectado ao pino RA2. Uma malha de resistor de pull-down de $10\text{ k}\Omega$ foi implementada entre o pino RA2 e o GND, garantindo nível lógico estável '0' quando a chave estiver aberta e nível estável '1' (5V) quando fechada. O mapeamento completo das conexões de hardware está sintetizado na Tabela \ref{tab:pinos}.
+
+\begin{table}[h!]
+\centering
+\caption{Mapeamento dos pinos e conexões de periféricos no microcontrolador.}
+\label{tab:pinos}
+\resizebox{\textwidth}{!}{
+\begin{tabular}{llll}
+\toprule
+\textbf{Componente} & \textbf{Pino PIC18F4520} & \textbf{Função / Configuração} & \textbf{Direção (TRIS)} \\ \midrule
+\textbf{LED Verde} & RC0 & Sinalização de passagem para veículos & Saída (0) \\
+\textbf{LED Amarelo} & RC1 & Sinalização de atenção / Alerta intermitente & Saída (0) \\
+\textbf{LED Vermelho} & RC2 & Sinalização de parada obrigatória & Saída (0) \\
+\textbf{LCD RS} & RD0 & Seleção de Registrador (Comando/Dado) & Saída (0) \\
+\textbf{LCD Enable} & RD1 & Habilitação de escrita/pulso de sincronismo & Saída (0) \\
+\textbf{LCD DB4 - DB7} & RD4 - RD7 & Barramento superior de dados de 4 bits & Saída (0) \\
+\textbf{Chave Noturna} & RA2 & Entrada digital com leitura estável & Entrada (1) \\ \bottomrule
+\end{tabular}%
+}
+\end{table}
+
+Para garantir o comportamento estritamente digital do pino RA2, o registrador \texttt{ADCON1} foi carregado com o valor \texttt{0x0F}, desabilitando todos os canais multiplexados do conversor Analógico-Digital (A/D).
+
+\section{Implementação e Adaptação do Software (Desafio 2)}
+Para atender às exigências do Desafio 2 (Modo Noturno com Frequência Alternada), o código-fonte foi modificado para integrar a leitura do pino RA2 como entrada digital. A temporização convencional do semáforo, originalmente baseada em atrasos estáticos de 1 segundo, foi refatorada por meio da função modular \texttt{checa\_modo\_noturno\_delay()}. 
+
+Esta função subdivide cada segundo da contagem regressiva em 100 ciclos menores de 10 milissegundos. Dentro desse laço interno, o pino RA2 é verificado continuamente. Caso a chave seja ligada (nível lógico '1'), a função retorna o valor 1 imediatamente para a função principal (\texttt{main}), interrompendo o ciclo de contagem regular por meio da diretiva \texttt{continue}. No início do laço infinito principal, reside a estrutura de bloqueio e controle de intermitência do Modo Noturno detalhada no Código \ref{code:noturno}.
+
+\begin{lstlisting}[language=C, label={code:noturno}, caption={Estrutura de controle e intermitência do Modo Noturno.}]
+while (CHAVE_NOTURNA == 1) {
+    PORTCbits.RC0 = 0; // Garante LED verde apagado
+    PORTCbits.RC2 = 0; // Garante LED vermelho apagado
+    
+    lcd_clear();
+    lcd_set_cursor(1, 0);
+    lcd_puts("Modo Noturno");
+    lcd_set_cursor(2, 0);
+    lcd_puts("Ativo - Pisca 1Hz");
+    
+    while (CHAVE_NOTURNA == 1) {
+        PORTCbits.RC1 = 1; // Liga LED Amarelo
+        __delay_ms(500);
+        PORTCbits.RC1 = 0; // Apaga LED Amarelo
+        __delay_ms(500);
+    }
+}
+\end{lstlisting}

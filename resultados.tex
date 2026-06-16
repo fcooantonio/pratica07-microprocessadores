@@ -1,0 +1,9 @@
+\chapter{Resultados e Discussão}
+A compilação do firmware modificado gerou o arquivo binário de extensão \texttt{.hex} sem erros. Durante a simulação cronometrada no Proteus, validou-se o perfeito funcionamento de ambas as condições de operação do sistema embarcado:
+
+\begin{enumerate}
+    \item \textbf{Modo Convencional (Chave Aberta):} O semáforo cumpriu rigorosamente as janelas de temporização estipuladas. O display LCD exibiu as strings de estado correspondentes na primeira linha, enquanto a segunda linha processou de forma decrescente o tempo restante (``Tempo: 10s'', ``Tempo: 3s'', etc.), reiniciando o loop de forma automatizada.
+    \item \textbf{Modo Noturno (Chave Fechada):} No exato instante em que a chave conectada a RA2 foi comutada para nível lógico alto, o ciclo padrão de cores foi abortado de maneira instantânea, independentemente do estado em que o semáforo se encontrava. O display passou a exibir o alerta de operação noturna e o LED amarelo operou em regime intermitente na frequência de 1 Hz. Ao desligar a chave, o sistema respondeu restabelecendo a sinalização viária convencional de partida (Sinal Verde).
+\end{enumerate}
+
+A escolha metodológica pelo Desafio 2 demonstrou-se ideal para a validação em ambiente simulado. Por utilizar uma entrada estável via chave retentiva, eliminou-se a necessidade de algoritmos de tratamento de repique elétrico (\textit{software debounce}), assegurando estabilidade na amostragem de dados e clareza na formulação do fluxo lógico do programa.
